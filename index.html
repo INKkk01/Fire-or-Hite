@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fire or Hire</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #110c07; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; font-family: 'Courier New', monospace; }
+
+#game {
+  background: #2a1f14;
+  color: #d4c9a8;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  user-select: none;
+  width: 100vw;
+  min-height: 100vh;
+  box-shadow: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── MAIN MENU ──────────────────────────────────────────────────────────── */
+#main-menu {
+  position: absolute; inset: 0;
+  background: #0e0a05;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  z-index: 20;
+  padding: 30px;
+}
+
+.menu-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.menu-logo .logo-tag {
+  color: #4a3a1a;
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-bottom: 4px;
+}
+.menu-logo h1 {
+  color: #e8c87a;
+  font-size: 36px;
+  letter-spacing: 6px;
+  line-height: 1;
+}
+.menu-logo .logo-sub {
+  color: #5a4a2a;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 5px;
+}
+.menu-logo .logo-divider {
+  width: 160px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #4a3020, transparent);
+  margin: 12px auto;
+}
+
+.menu-tagline {
+  color: #7a6a4a;
+  font-size: 12px;
+  font-style: italic;
+  margin-bottom: 32px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.menu-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+}
+.menu-btn {
+  font-family: 'Courier New', monospace;
+  width: 100%;
+  padding: 13px 28px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 3px;
+  letter-spacing: 2px;
+  transition: all 0.12s;
+  text-align: center;
+}
+.menu-btn.primary {
+  background: #1a3a1a;
+  color: #7ec87a;
+  border: 2px solid #2a6a2a;
+}
+.menu-btn.primary:hover { background: #224a22; border-color: #3a8a3a; }
+
+.menu-btn.secondary {
+  background: #1e160e;
+  color: #e8c87a;
+  border: 2px solid #4a3020;
+}
+.menu-btn.secondary:hover { background: #2a1e10; border-color: #6a4a28; }
+
+.menu-btn.tertiary {
+  background: transparent;
+  color: #5a4a2a;
+  border: 1px solid #2a1e10;
+  font-size: 11px;
+}
+.menu-btn.tertiary:hover { color: #8a7a4a; border-color: #4a3020; }
+
+.menu-stats-bar {
+  display: flex;
+  gap: 30px;
+  margin-top: 28px;
+  border-top: 1px solid #2a1e10;
+  padding-top: 18px;
+}
+.menu-stat { text-align: center; }
+.menu-stat .ms-val { color: #e8c87a; font-size: 18px; font-weight: bold; }
+.menu-stat .ms-lbl { color: #4a3a1a; font-size: 9px; letter-spacing: 2px; margin-top: 2px; }
+
+.menu-version {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  color: #2a1e10;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* ─── HOW TO PLAY ────────────────────────────────────────────────────────── */
+#how-to-screen {
+  position: absolute; inset: 0;
+  background: #0e0a05;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  z-index: 20;
+  padding: 30px;
+}
+.htp-box {
+  background: #1a1208;
+  border: 2px solid #4a3020;
+  border-radius: 4px;
+  max-width: 480px;
+  width: 100%;
+  padding: 20px 24px;
+}
+.htp-box h2 {
+  color: #e8c87a;
+  font-size: 14px;
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #2a1e10;
+  padding-bottom: 8px;
+  text-align: center;
+}
+.htp-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.htp-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.htp-text { color: #b4a888; font-size: 12px; line-height: 1.6; }
+.htp-text strong { color: #e8c87a; }
+.htp-warning {
+  background: #1e1208;
+  border-left: 3px solid #e8a030;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #c8a060;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+/* ─── HUD ────────────────────────────────────────────────────────────────── */
+#hud {
+  background: #130e08;
+  border-bottom: 2px solid #4a3020;
+  padding: 7px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  gap: 10px;
+}
+#hud .job-name { color: #e8c87a; font-weight: bold; font-size: 13px; letter-spacing: 1px; }
+#hud .lives { color: #c0392b; letter-spacing: 3px; font-size: 14px; }
+#hud .score-box { color: #7ec87a; }
+#hud .hud-day { color: #e8c87a; font-size: 11px; }
+
+#progress-bar-wrap { background: #110c07; height: 4px; }
+#progress-bar { background: linear-gradient(90deg,#8a6020,#e8c87a); height: 4px; transition: width 0.5s ease; width: 0%; }
+
+/* ─── LAYOUT ─────────────────────────────────────────────────────────────── */
+#main-area { display: flex; flex: 1; min-height: 0; }
+
+#window-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 12px 8px;
+  gap: 8px;
+}
+
+/* ─── SIDE PANEL ─────────────────────────────────────────────────────────── */
+#side-panel {
+  width: 196px;
+  background: #1a1108;
+  border-left: 2px solid #4a3020;
+  padding: 12px 10px;
+  font-size: 11px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-section h3 {
+  color: #e8c87a;
+  font-size: 11px;
+  border-bottom: 1px solid #4a3020;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.req-row { margin: 4px 0; }
+.req-label { color: #7a6a4a; font-size: 10px; text-transform: uppercase; }
+.req-val { color: #d4c9a8; font-size: 12px; }
+.req-special { color: #e8a030; font-size: 10px; margin-top: 3px; line-height: 1.4; }
+
+.stat-row { display: flex; justify-content: space-between; margin: 4px 0; }
+.stat-lbl { color: #7a6a4a; font-size: 10px; }
+.stat-num-good { color: #7ec87a; font-weight: bold; font-size: 15px; }
+.stat-num-bad  { color: #c87a7a; font-weight: bold; font-size: 15px; }
+
+#day-log {
+  font-size: 10px;
+  color: #6a5a3a;
+  line-height: 1.6;
+  max-height: 100px;
+  overflow-y: auto;
+}
+#day-log span { display: block; }
+#day-log span.good { color: #4a8a4a; }
+#day-log span.bad  { color: #8a4a4a; }
+
+/* ─── CANDIDATE TABS ─────────────────────────────────────────────────────── */
+#candidate-tabs {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 570px;
+}
+.c-tab {
+  flex: 1;
+  background: #1a1208;
+  border: 1.5px solid #3a2a1a;
+  color: #5a4a2a;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 5px 4px;
+  cursor: pointer;
+  border-radius: 3px 3px 0 0;
+  text-align: center;
+  transition: all 0.12s;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+.c-tab:hover { background: #22180e; color: #8a7a4a; }
+.c-tab.active { background: #2a1f14; border-bottom-color: #2a1f14; color: #e8c87a; border-color: #6a4a28; border-bottom-color: #2a1f14; }
+.c-tab.reviewed { color: #6a9a6a; }
+.c-tab.reviewed::after {
+  content: '✓';
+  position: absolute;
+  top: 2px; right: 4px;
+  font-size: 8px;
+  color: #4a7a4a;
+}
+.c-tab.flagged { color: #c87a30; }
+.c-tab.flagged::after {
+  content: '⚠';
+  position: absolute;
+  top: 2px; right: 4px;
+  font-size: 8px;
+}
+
+/* ─── APPLICANT WINDOW ───────────────────────────────────────────────────── */
+#applicant-window {
+  background: #ede4cc;
+  border: 2px solid #8a6a48;
+  border-radius: 3px;
+  width: 100%;
+  max-width: 570px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 #0e0a06;
+  animation: slideIn 0.18s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#win-header {
+  background: #4a3020;
+  color: #e8c87a;
+  font-size: 11px;
+  padding: 5px 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#win-header .win-day-badge { font-size: 10px; color: #8a7050; letter-spacing: 0; }
+
+#win-body { display: flex; padding: 10px 12px; gap: 12px; align-items: flex-start; }
+#avatar {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  border: 2px solid #8a6a48;
+  font-weight: bold;
+  color: #1a110a;
+  letter-spacing: -1px;
+}
+#win-info { flex: 1; }
+#win-name { color: #2a1a0a; font-size: 14px; font-weight: bold; margin-bottom: 2px; }
+#win-role { color: #6a4a2a; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+#win-speech { color: #4a3a2a; font-size: 11px; font-style: italic; line-height: 1.5; }
+
+#mood-bar { height: 3px; margin: 0 12px 6px; border-radius: 2px; background: #c8b898; overflow: hidden; }
+#mood-fill { height: 100%; width: 0%; background: #7ec87a; transition: width 0.6s; }
+
+/* ─── DOC TABS ───────────────────────────────────────────────────────────── */
+.doc-btns { display: flex; gap: 6px; padding: 0 12px 8px; }
+.btn-doc {
+  flex: 1;
+  background: #c8a87a;
+  border: 1.5px solid #8a6a48;
+  color: #2a1a0a;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 5px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+  text-align: center;
+  transition: background 0.1s;
+}
+.btn-doc:hover { background: #d8b88a; }
+.btn-doc.active { background: #2a3a6a; color: #e8e8f8; border-color: #4a5a9a; }
+.btn-doc.suspicious { border-color: #c87a30; color: #c87a30; }
+
+.doc-panel {
+  display: none;
+  background: #f5f0e0;
+  border: 1.5px solid #8a7050;
+  font-size: 11px;
+  color: #1a110a;
+  margin: 0 12px 8px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.doc-panel.open { display: block; }
+
+/* ─── CURRICULUM VITAE ───────────────────────────────────────────────────── */
+.cv-header {
+  background: #2a3a6a;
+  color: #e8e8f8;
+  text-align: center;
+  padding: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.cv-body { padding: 8px 10px; line-height: 1.8; }
+.cv-section-title {
+  color: #2a3a6a;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 8px 0 3px;
+  border-bottom: 1px solid #c0b8d0;
+  padding-bottom: 2px;
+}
+.cv-field { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0; }
+.cv-lbl { color: #5a4a3a; font-size: 10px; text-transform: uppercase; }
+.cv-val { color: #1a110a; font-weight: bold; font-size: 11px; }
+.cv-divider { border: none; border-top: 1px dashed #c0b090; margin: 3px 0; }
+.cv-exp-item { margin: 4px 0 6px; }
+.cv-exp-cargo { color: #1a110a; font-weight: bold; font-size: 11px; }
+.cv-exp-empresa { color: #4a3a2a; font-size: 10px; }
+.cv-exp-periodo { color: #7a6a4a; font-size: 10px; }
+.cv-exp-desc { color: #4a3a2a; font-size: 10px; font-style: italic; line-height: 1.4; margin-top: 2px; }
+.cv-skill-list { color: #1a110a; font-size: 10px; line-height: 1.7; }
+.cv-skill-item { display: inline-block; background: #d8d0b8; border-radius: 2px; padding: 1px 5px; margin: 1px; font-size: 10px; color: #2a1a0a; }
+
+/* ─── DOSSIER ────────────────────────────────────────────────────────────── */
+.dossier-header {
+  background: #6a1a1a;
+  color: #f0d0d0;
+  text-align: center;
+  padding: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.dossier-body { padding: 8px 10px; line-height: 1.9; font-size: 11px; }
+.dossier-row { display: flex; justify-content: space-between; margin: 2px 0; }
+.dossier-lbl { color: #5a4a3a; font-size: 10px; text-transform: uppercase; }
+.dossier-val { font-weight: bold; }
+.dossier-val.ok { color: #2a6a2a; }
+.dossier-val.warn { color: #c87a30; }
+.dossier-val.bad { color: #8a1a1a; }
+.dossier-note {
+  font-size: 10px;
+  color: #5a3a1a;
+  font-style: italic;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed #c0b090;
+  line-height: 1.5;
+}
+
+/* ─── SELECTION PHASE ────────────────────────────────────────────────────── */
+#selection-area {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 570px;
+  gap: 8px;
+}
+#selection-area.visible { display: flex; }
+
+.selection-box {
+  background: #1a1208;
+  border: 2px solid #4a3020;
+  border-radius: 3px;
+  width: 100%;
+  padding: 14px 18px;
+}
+.selection-box h3 {
+  color: #e8c87a;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.sel-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.sel-candidate-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #120d07;
+  border: 1.5px solid #3a2a1a;
+  border-radius: 3px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  transition: all 0.1s;
+  width: 100%;
+  text-align: left;
+}
+.sel-candidate-btn:hover { background: #1e1408; border-color: #5a4028; }
+.sel-candidate-btn.selected { background: #0e2e0e; border-color: #3a7a3a; }
+.sel-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1a110a;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.1);
+}
+.sel-info { flex: 1; }
+.sel-name { color: #d4c9a8; font-size: 12px; font-weight: bold; }
+.sel-summary { color: #6a5a3a; font-size: 10px; margin-top: 1px; }
+.sel-flags { display: flex; gap: 4px; margin-top: 3px; }
+.sel-flag {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+.sel-flag.ok { background: #0e2e0e; color: #5a9a5a; border: 1px solid #2a5a2a; }
+.sel-flag.warn { background: #2e1e08; color: #c87a30; border: 1px solid #5a3818; }
+.sel-flag.bad { background: #2e0e0e; color: #c87a7a; border: 1px solid #5a1a1a; }
+.sel-checkmark { font-size: 18px; color: #3a6a3a; flex-shrink: 0; opacity: 0; transition: opacity 0.15s; }
+.sel-candidate-btn.selected .sel-checkmark { opacity: 1; }
+
+.sel-confirm-btn {
+  font-family: 'Courier New', monospace;
+  width: 100%;
+  padding: 11px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 3px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: #1a3a1a;
+  color: #7ec87a;
+  border: 2px solid #2a6a2a;
+  transition: all 0.1s;
+  text-align: center;
+}
+.sel-confirm-btn:hover:not(:disabled) { background: #224a22; }
+.sel-confirm-btn:disabled { opacity: 0.4; cursor: default; }
+
+.sel-hint {
+  color: #5a4a2a;
+  font-size: 10px;
+  text-align: center;
+  font-style: italic;
+}
+
+/* ─── FEEDBACK BANNER ────────────────────────────────────────────────────── */
+#feedback-banner {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  font-weight: bold;
+  padding: 14px 28px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 9;
+  display: none;
+  border: 3px solid;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+  text-align: center;
+  line-height: 1.4;
+}
+#feedback-banner.correct { background: #0a1e0a; color: #7ec87a; border-color: #2a7a2a; }
+#feedback-banner.wrong   { background: #1e0a0a; color: #c87a7a; border-color: #7a2a2a; }
+
+/* ─── OVERLAY ────────────────────────────────────────────────────────────── */
+#overlay {
+  display: none;
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.85);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  border-radius: 0;
+  z-index: 10;
+  padding: 30px;
+}
+#overlay.show { display: flex; }
+#overlay-title { font-size: 26px; font-weight: bold; margin-bottom: 10px; letter-spacing: 3px; }
+#overlay-body { font-size: 13px; color: #d4c9a8; line-height: 2; margin-bottom: 8px; max-width: 420px; }
+#overlay-rank { font-size: 17px; color: #e8c87a; margin-bottom: 20px; letter-spacing: 1px; }
+.overlay-btn {
+  font-family: 'Courier New', monospace;
+  background: #4a3020;
+  color: #e8c87a;
+  border: 2px solid #7a5a38;
+  padding: 10px 26px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  margin: 4px;
+}
+.overlay-btn:hover { background: #5a4030; }
+.overlay-btn.primary { background: #1a4a1a; color: #7ec87a; border-color: #3a7a3a; }
+.overlay-btn.primary:hover { background: #2a5a2a; }
+
+/* ─── INTRO SCREEN (day briefing) ────────────────────────────────────────── */
+#intro-screen {
+  position: absolute; inset: 0;
+  background: #130e08;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 0;
+  z-index: 10;
+  padding: 30px;
+}
+#intro-screen h1 { color: #e8c87a; font-size: 26px; letter-spacing: 4px; margin-bottom: 4px; }
+#intro-screen .subtitle { color: #6a5a3a; font-size: 11px; margin-bottom: 6px; letter-spacing: 2px; }
+#intro-screen .tagline { color: #8a7a5a; font-size: 13px; margin-bottom: 24px; font-style: italic; }
+
+.boss-message {
+  background: #1e160e;
+  border: 2px solid #4a3020;
+  border-left: 4px solid #e8c87a;
+  padding: 12px 16px;
+  border-radius: 3px;
+  margin-bottom: 16px;
+  max-width: 440px;
+  text-align: left;
+}
+.boss-message .boss-label { color: #e8c87a; font-size: 10px; font-weight: bold; letter-spacing: 2px; margin-bottom: 6px; }
+.boss-message .boss-text { color: #c4b898; font-size: 12px; line-height: 1.6; }
+
+.intro-card {
+  background: #1e160e;
+  border: 2px solid #4a3020;
+  padding: 14px 20px;
+  border-radius: 3px;
+  margin-bottom: 16px;
+  max-width: 440px;
+  width: 100%;
+  text-align: left;
+}
+.intro-card h2 { color: #e8c87a; font-size: 14px; margin-bottom: 10px; text-align: center; letter-spacing: 2px; }
+.intro-row { display: flex; justify-content: space-between; margin: 5px 0; font-size: 12px; }
+.intro-lbl { color: #7a6a4a; }
+.intro-val { color: #d4c9a8; font-weight: bold; }
+.intro-special { color: #e8a030; font-size: 11px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #4a3020; line-height: 1.6; }
+
+.day-indicator { color: #6a5a3a; font-size: 11px; margin-bottom: 10px; letter-spacing: 2px; }
+
+#btn-start {
+  font-family: 'Courier New', monospace;
+  background: #4a3020;
+  color: #e8c87a;
+  border: 2px solid #7a5a38;
+  padding: 12px 44px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 3px;
+  letter-spacing: 3px;
+  transition: background 0.1s;
+}
+#btn-start:hover { background: #5a4030; }
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #1a110a; }
+::-webkit-scrollbar-thumb { background: #4a3020; }
+</style>
+</head>
+<body>
+<div id="game">
+
+  <!-- ═══════════════════════════════ MAIN MENU ══════════════════════════════ -->
+  <div id="main-menu">
+    <div class="menu-logo">
+      <div class="logo-tag">◆ DEPARTAMENTO DE RH ◆</div>
+      <h1>Fire or Hire</h1>
+      <div class="logo-sub">SIMULADOR DE RECRUTAMENTO</div>
+      <div class="logo-divider"></div>
+    </div>
+    <p class="menu-tagline">
+      Analise currículos, consulte dossiês e<br>
+      contrate o candidato mais qualificado.
+    </p>
+    <div class="menu-btns">
+      <button class="menu-btn primary" onclick="startNewGame()">▶ NOVA PARTIDA</button>
+      <button class="menu-btn secondary" id="btn-continue" style="display:none" onclick="continueGame()">⏵ CONTINUAR (DIA <span id="menu-continue-day">1</span>)</button>
+      <button class="menu-btn secondary" onclick="showHowTo()">? COMO JOGAR</button>
+      <button class="menu-btn tertiary" onclick="showCredits()">✦ CRÉDITOS</button>
+    </div>
+    <div class="menu-stats-bar" id="menu-stats" style="display:none">
+      <div class="menu-stat"><div class="ms-val" id="ms-days">0</div><div class="ms-lbl">DIAS</div></div>
+      <div class="menu-stat"><div class="ms-val" id="ms-acertos">0</div><div class="ms-lbl">ACERTOS</div></div>
+      <div class="menu-stat"><div class="ms-val" id="ms-rank">—</div><div class="ms-lbl">RANK</div></div>
+    </div>
+    <div class="menu-version">v2.0</div>
+  </div>
+
+  <!-- ═══════════════════════════════ HOW TO PLAY ════════════════════════════ -->
+  <div id="how-to-screen">
+    <div class="htp-box">
+      <h2>📋 COMO JOGAR</h2>
+      <div class="htp-item">
+        <div class="htp-icon">👥</div>
+        <div class="htp-text">Cada rodada apresenta <strong>5 candidatos</strong> para a mesma vaga. Navegue entre eles pelas abas superiores.</div>
+      </div>
+      <div class="htp-item">
+        <div class="htp-icon">📄</div>
+        <div class="htp-text">Clique em <strong>Currículo</strong> para ver experiência, formação e habilidades declaradas. Atenção: alguns candidatos mentem no CV.</div>
+      </div>
+      <div class="htp-item">
+        <div class="htp-icon">🔍</div>
+        <div class="htp-text">Clique em <strong>Dossiê</strong> para verificar antecedentes criminais, CPF e consistência das informações com documentos reais.</div>
+      </div>
+      <div class="htp-item">
+        <div class="htp-icon">✅</div>
+        <div class="htp-text">Após analisar os candidatos, clique em <strong>Selecionar o Melhor</strong> e escolha o candidato mais qualificado para a vaga.</div>
+      </div>
+      <div class="htp-warning">
+        ⚠ Você tem <strong>3 vidas</strong> por dia. Cada escolha errada custa uma vida. 3 erros = demissão.
+      </div>
+    </div>
+    <br>
+    <button class="menu-btn secondary" style="max-width:300px;width:100%;" onclick="hideHowTo()">← VOLTAR</button>
+  </div>
+
+  <!-- ═══════════════════════════════ HUD ════════════════════════════════════ -->
+  <div id="hud">
+    <div>
+      <div class="job-name" id="hud-job">—</div>
+      <div style="font-size:10px;color:#6a5a3a;" id="hud-reqs">—</div>
+    </div>
+    <div style="text-align:center">
+      <div class="hud-day" id="hud-day">DIA 1</div>
+      <div style="color:#8a7a5a;font-size:10px;">RODADA</div>
+      <div id="hud-progress" style="color:#e8c87a;font-size:13px;">0/8</div>
+    </div>
+    <div style="text-align:right">
+      <div class="score-box" style="font-size:11px;">ACERTOS: <span id="hud-score">0</span></div>
+      <div class="lives" id="hud-lives">♥♥♥</div>
+    </div>
+  </div>
+  <div id="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+
+  <!-- ═══════════════════════════════ MAIN AREA ══════════════════════════════ -->
+  <div id="main-area">
+    <div id="window-area">
+
+      <!-- Candidate nav tabs -->
+      <div id="candidate-tabs">
+        <button class="c-tab active" id="tab-0" onclick="switchCandidate(0)">Cand. 1</button>
+        <button class="c-tab" id="tab-1" onclick="switchCandidate(1)">Cand. 2</button>
+        <button class="c-tab" id="tab-2" onclick="switchCandidate(2)">Cand. 3</button>
+        <button class="c-tab" id="tab-3" onclick="switchCandidate(3)">Cand. 4</button>
+        <button class="c-tab" id="tab-4" onclick="switchCandidate(4)">Cand. 5</button>
+        <button class="c-tab" id="tab-select" onclick="showSelection()" style="background:#1a2a1a;border-color:#2a4a2a;color:#4a7a4a;flex:1.2;">▶ SELECIONAR</button>
+      </div>
+
+      <!-- Applicant window -->
+      <div id="applicant-window">
+        <div id="win-header">
+          CANDIDATO <span id="win-num">1</span> / 5
+          <span class="win-day-badge" id="win-day-badge">DIA 1</span>
+        </div>
+        <div id="win-body">
+          <div id="avatar">?</div>
+          <div id="win-info">
+            <div id="win-name">—</div>
+            <div id="win-role">—</div>
+            <div id="win-speech">—</div>
+          </div>
+        </div>
+        <div id="mood-bar"><div id="mood-fill"></div></div>
+
+        <div class="doc-btns">
+          <button class="btn-doc" id="btn-curriculum" onclick="toggleDoc('cv')">📄 Currículo</button>
+          <button class="btn-doc" id="btn-dossier" onclick="toggleDoc('dossier')">🔍 Dossiê</button>
+        </div>
+
+        <!-- Currículo -->
+        <div class="doc-panel" id="curriculum">
+          <div class="cv-header">CURRÍCULO VITAE</div>
+          <div class="cv-body">
+            <div class="cv-section-title">Dados Pessoais</div>
+            <div class="cv-field"><span class="cv-lbl">Nome</span><span class="cv-val" id="cv-nome">—</span></div>
+            <div class="cv-field"><span class="cv-lbl">Idade</span><span class="cv-val" id="cv-idade">—</span></div>
+            <div class="cv-field"><span class="cv-lbl">Cidade</span><span class="cv-val" id="cv-cidade">—</span></div>
+
+            <div class="cv-section-title">Formação</div>
+            <div class="cv-field"><span class="cv-lbl">Curso</span><span class="cv-val" id="cv-formacao">—</span></div>
+            <div class="cv-field"><span class="cv-lbl">Instituição</span><span class="cv-val" id="cv-inst">—</span></div>
+            <div class="cv-field"><span class="cv-lbl">Conclusão</span><span class="cv-val" id="cv-conclusao">—</span></div>
+
+            <div class="cv-section-title">Experiência Profissional</div>
+            <div id="cv-exp-list">—</div>
+
+            <div class="cv-section-title">Habilidades</div>
+            <div class="cv-skill-list" id="cv-hab">—</div>
+
+            <div id="cv-extra-wrap" style="display:none">
+              <div class="cv-section-title" id="cv-extra-lbl">—</div>
+              <div class="cv-val" id="cv-extra-val">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dossiê -->
+        <div class="doc-panel" id="dossier">
+          <div class="dossier-header">⚠ RELATÓRIO DE ANTECEDENTES</div>
+          <div class="dossier-body">
+            <div class="dossier-row"><span class="dossier-lbl">Certidão Criminal</span><span class="dossier-val" id="d-criminal">—</span></div>
+            <hr class="cv-divider">
+            <div class="dossier-row"><span class="dossier-lbl">CPF / Situação</span><span class="dossier-val" id="d-cpf">—</span></div>
+            <hr class="cv-divider">
+            <div class="dossier-row"><span class="dossier-lbl">Referências</span><span class="dossier-val" id="d-refs">—</span></div>
+            <hr class="cv-divider">
+            <div class="dossier-row"><span class="dossier-lbl">Consistência CV</span><span class="dossier-val" id="d-cv-check">—</span></div>
+            <div class="dossier-note" id="d-note">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELECTION PHASE -->
+      <div id="selection-area">
+        <div class="selection-box">
+          <h3>🏆 Quem contratar?</h3>
+          <p style="color:#7a6a4a;font-size:10px;text-align:center;margin-bottom:12px;font-style:italic;">Analise os perfis abaixo e selecione o candidato mais adequado para a vaga.</p>
+          <div class="sel-candidates" id="sel-candidates-list"></div>
+          <button class="sel-confirm-btn" id="sel-confirm-btn" disabled onclick="confirmSelection()">✔ CONFIRMAR CONTRATAÇÃO</button>
+          <br>
+          <p class="sel-hint">Ainda pode voltar e rever os currículos antes de confirmar.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div id="side-panel">
+      <div class="panel-section">
+        <h3>Requisitos</h3>
+        <div class="req-row"><div class="req-label">Cargo</div><div class="req-val" id="r-cargo">—</div></div>
+        <div class="req-row"><div class="req-label">Faixa etária</div><div class="req-val" id="r-idade">—</div></div>
+        <div class="req-row"><div class="req-label">Exp. mínima</div><div class="req-val" id="r-exp">—</div></div>
+        <div class="req-row"><div class="req-label">Habilidade</div><div class="req-val" id="r-hab">—</div></div>
+        <div class="req-special" id="r-special"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Placar</h3>
+        <div class="stat-row"><span class="stat-lbl">Acertos</span><span class="stat-num-good" id="r-score">0</span></div>
+        <div class="stat-row"><span class="stat-lbl">Erros</span><span class="stat-num-bad"  id="r-erros">0</span></div>
+        <div class="stat-row"><span class="stat-lbl">Rodadas</span><span style="color:#e8c87a;font-weight:bold;font-size:15px;" id="r-done">0</span></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Registro do Dia</h3>
+        <div id="day-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedback-banner"></div>
+
+  <!-- DAY INTRO -->
+  <div id="intro-screen">
+    <div class="day-indicator" id="intro-day-label">DIA 1</div>
+    <h1>FIRE OR HIRE</h1>
+    <p class="subtitle">DEPARTAMENTO DE RECURSOS HUMANOS</p>
+    <p class="tagline" id="intro-tagline">Analise os candidatos. Contrate o melhor.</p>
+
+    <div class="boss-message" id="boss-msg-box">
+      <div class="boss-label">👔 GERENTE SOUZA</div>
+      <div class="boss-text" id="boss-msg-text">—</div>
+    </div>
+
+    <div class="intro-card">
+      <h2 id="intro-job-name">VAGA DO DIA</h2>
+      <div class="intro-row"><span class="intro-lbl">Cargo</span><span class="intro-val" id="i-cargo">—</span></div>
+      <div class="intro-row"><span class="intro-lbl">Faixa etária</span><span class="intro-val" id="i-idade">—</span></div>
+      <div class="intro-row"><span class="intro-lbl">Exp. mínima</span><span class="intro-val" id="i-exp">—</span></div>
+      <div class="intro-row"><span class="intro-lbl">Habilidade exigida</span><span class="intro-val" id="i-hab">—</span></div>
+      <div class="intro-special" id="i-special" style="display:none"></div>
+    </div>
+    <button id="btn-start">INICIAR DIA</button>
+  </div>
+
+  <!-- END OVERLAY -->
+  <div id="overlay">
+    <div id="overlay-title">—</div>
+    <div id="overlay-body">—</div>
+    <div id="overlay-rank">—</div>
+    <div>
+      <button class="overlay-btn primary" id="btn-next-day">▶ PRÓXIMA RODADA</button>
+      <button class="overlay-btn" onclick="goToMenu()">⌂ MENU</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════════
+
+const JOBS = [
+  {
+    title: "Analista de Dados",
+    minAge: 22, maxAge: 40, minExp: 2,
+    skill: "Excel",
+    formacaoReq: null,
+    special: null, specialLabel: null, specialCheck: null,
+  },
+  {
+    title: "Segurança Patrimonial",
+    minAge: 21, maxAge: 50, minExp: 0,
+    skill: "Força Física",
+    formacaoReq: null,
+    special: "Sem antecedentes criminais",
+    specialLabel: "ficha_limpa",
+    specialCheck: (a) => a.criminal === "Limpa",
+  },
+  {
+    title: "Contador",
+    minAge: 24, maxAge: 60, minExp: 3,
+    skill: "Matemática",
+    formacaoReq: "Contabilidade",
+    special: "Formação em Contabilidade (CRC)",
+    specialLabel: "formacao",
+    specialCheck: (a) => a.formacao === "Contabilidade",
+  },
+  {
+    title: "Designer Gráfico",
+    minAge: 18, maxAge: 42, minExp: 2,
+    skill: "Criatividade",
+    formacaoReq: null,
+    special: null, specialLabel: null, specialCheck: null,
+  },
+  {
+    title: "Motorista de Frota",
+    minAge: 21, maxAge: 60, minExp: 1,
+    skill: "Carteira CNH",
+    formacaoReq: null,
+    special: "Sem multas graves nos últimos 2 anos",
+    specialLabel: "sem_multas",
+    specialCheck: (a) => !a.multas,
+  },
+  {
+    title: "Analista de RH",
+    minAge: 22, maxAge: 50, minExp: 2,
+    skill: "Comunicação",
+    formacaoReq: null,
+    special: "Referências profissionais verificadas",
+    specialLabel: "refs_ok",
+    specialCheck: (a) => a.refs === "Verificadas",
+  },
+  {
+    title: "Técnico em TI",
+    minAge: 18, maxAge: 45, minExp: 1,
+    skill: "Redes",
+    formacaoReq: null,
+    special: null, specialLabel: null, specialCheck: null,
+  },
+  {
+    title: "Enfermeiro(a)",
+    minAge: 22, maxAge: 55, minExp: 2,
+    skill: "Primeiros Socorros",
+    formacaoReq: "Enfermagem",
+    special: "Formação em Enfermagem (COREN)",
+    specialLabel: "formacao",
+    specialCheck: (a) => a.formacao === "Enfermagem",
+  },
+  {
+    title: "Advogado(a)",
+    minAge: 26, maxAge: 55, minExp: 3,
+    skill: "Direito",
+    formacaoReq: "Direito",
+    special: "Formação em Direito (OAB) e ficha limpa",
+    specialLabel: "ficha_e_formacao",
+    specialCheck: (a) => a.formacao === "Direito" && a.criminal === "Limpa",
+  },
+  {
+    title: "Cozinheiro(a)",
+    minAge: 18, maxAge: 55, minExp: 1,
+    skill: "Culinária",
+    formacaoReq: null,
+    special: "Certificado de Manipulação de Alimentos",
+    specialLabel: "cert_alimentos",
+    specialCheck: (a) => a.cert_alimentos === true,
+  },
+];
+
+const FIRST = ["Carlos","Ana","Pedro","Mariana","Lucas","Fernanda","Rafael","Juliana","Bruno","Camila","Thiago","Beatriz","Diego","Larissa","Eduardo","Patrícia","Felipe","Renata","Gustavo","Amanda","Roberto","Cláudia","Henrique","Vanessa","Leonardo","Priscila","Rodrigo","Tatiane","Fábio","Aline","Sérgio","Sandra","Maurício","Débora","Vinicius","Natália"];
+const LAST  = ["Silva","Santos","Oliveira","Souza","Lima","Pereira","Costa","Ferreira","Rodrigues","Almeida","Nascimento","Carvalho","Gonçalves","Martins","Moreira","Barbosa","Rocha","Araújo","Mendes","Freitas","Teixeira","Machado","Ramos","Cardoso"];
+
+const CIDADES = ["São Paulo, SP","Rio de Janeiro, RJ","Curitiba, PR","Belo Horizonte, MG","Porto Alegre, RS","Salvador, BA","Florianópolis, SC","Campinas, SP","Fortaleza, CE","Recife, PE","Brasília, DF","Goiânia, GO"];
+
+const INSTITUICOES = ["Universidade Federal","Universidade Estadual","FIAP","FGV","Faculdade Anhanguera","Centro Universitário UniSEB","SENAI","SENAC","PUC","Estácio de Sá","UNIP","UNIFESP","UFRJ","USP","UFMG","UFRGS"];
+
+const EMPRESAS_BY_AREA = {
+  "Excel":          ["Deloitte","BTG Pactual","Itaú Unibanco","XP Investimentos","Bradesco","Accenture","PWC"],
+  "Força Física":   ["Brinks","Prosegur","Securitas","G4S Security","TPA Segurança","Transbank"],
+  "Matemática":     ["Ernst & Young","KPMG","Grant Thornton","Baker McKenzie","Confiance Contabilidade","Contax"],
+  "Criatividade":   ["Agência WMcCann","Ogilvy Brasil","Grey Group","Dentsu","Publicis","AlmapBBDO"],
+  "Carteira CNH":   ["JBS Transportes","Localfrio","DHL","Fedex","Rodoviária Cometa","Vias & Frotas"],
+  "Comunicação":    ["Magazine Luiza","Lojas Americanas","Natura","Ambev","Unilever","Grupo Boticário"],
+  "Redes":          ["Stefanini","Totvs","CI&T","Locaweb","Vivo Empresas","Claro Tech"],
+  "Primeiros Socorros": ["Hospital Sírio-Libanês","Hospital Albert Einstein","UPA Central","Unimed","Dasa Laboratórios","Hospital das Clínicas"],
+  "Direito":        ["Machado Meyer","Pinheiro Neto Advogados","Veirano Advogados","TozziniFreire","Sabesp","OAB/SP"],
+  "Culinária":      ["Restaurante Fasano","Outback","Bob's Brasil","Coco Bambu","Chef Buffet","Hotéis Marriott"],
+};
+
+const CARGOS_BY_AREA = {
+  "Excel":          ["Analista Financeiro Jr","Assistente Contábil","Analista de BI","Estagiário de Dados","Analista de Operações"],
+  "Força Física":   ["Vigilante","Auxiliar de Segurança","Operador de CFTV","Controlador de Acesso","Porteiro"],
+  "Matemática":     ["Assistente Contábil","Auxiliar Fiscal","Analista Tributário Jr","Estagiário Contábil","Técnico Fiscal"],
+  "Criatividade":   ["Designer Jr","Assistente de Criação","Produtor Visual","Estagiário de Design","Diretor de Arte Jr"],
+  "Carteira CNH":   ["Motorista de Entrega","Auxiliar Logístico","Operador de Frotas","Motorista Carreteiro","Condutor de Passageiros"],
+  "Comunicação":    ["Assistente de RH","Analista de T&D Jr","Recrutador Jr","Assistente Administrativo","Estagiário de RH"],
+  "Redes":          ["Técnico de Suporte","Assistente de TI","Helpdesk N1","Analista de Infra Jr","Estagiário de TI"],
+  "Primeiros Socorros": ["Técnico de Enfermagem","Auxiliar de Saúde","Enfermeiro Jr","Socorrista","Assistente Clínico"],
+  "Direito":        ["Estagiário de Direito","Assistente Jurídico","Advogado Jr","Paralegal","Analista Jurídico"],
+  "Culinária":      ["Auxiliar de Cozinha","Commis de Cozinha","Assistente de Chef","Operador de Lanchonete","Cozinheiro Jr"],
+};
+
+const FORMACOES = ["Administração","Contabilidade","Direito","Enfermagem","Engenharia de Software","Ciência da Computação","Marketing","Pedagogia","Psicologia","Design Gráfico","Gastronomia","Tecnologia em Redes","Análise e Desenvolvimento de Sistemas","Gestão de RH","Sem formação superior"];
+
+const DESCRICOES_EXP = [
+  "Responsável por controle de planilhas e relatórios gerenciais.",
+  "Suporte administrativo e atendimento interno.",
+  "Atuei no monitoramento e controle de processos operacionais.",
+  "Participei de projetos de melhoria contínua e redução de custos.",
+  "Gestão de documentos e apoio à equipe sênior.",
+  "Atendimento ao cliente e resolução de demandas.",
+  "Realizei análises e elaboração de relatórios para a diretoria.",
+  "Responsável pelo suporte técnico e manutenção de equipamentos.",
+  "Auxiliei no planejamento e execução de atividades operacionais.",
+  "Condução de rotinas de conferência e validação de dados.",
+];
+
+const AVATARS = ["#c87a4a","#4a8ac8","#7ac84a","#c84a8a","#8a4ac8","#c8a04a","#4ac8a0","#c84a4a","#4ac84a","#c8c84a"];
+
+const SPEECHES = [
+  "Bom dia! Espero que meu perfil seja adequado para a vaga.",
+  "Boa tarde. Trouxe todas as documentações originais.",
+  "Olá! Tenho muito interesse nessa posição.",
+  "Bom dia, fui indicado por um colega da empresa.",
+  "Boa tarde, li o edital e acredito que me encaixo bem no perfil.",
+  "Estou disponível para começar imediatamente.",
+  "Espero que minha experiência seja suficiente para essa oportunidade.",
+  "Estou muito animado com essa possibilidade.",
+  "Tenho algumas perguntas sobre o ambiente de trabalho também.",
+  "Já trabalhei em ambientes parecidos e me adaptei bem.",
+  "Trago bastante experiência prática para essa função.",
+  "Essa vaga é exatamente o que estou buscando agora.",
+];
+
+const BOSS_MESSAGES = [
+  "Bom dia. Hoje você avalia candidatos para a vaga abaixo. Temos 5 inscritos — analise cada um com cuidado e escolha o melhor.",
+  "Ontem foi razoável. Hoje espero mais rigor. Fique de olho nos dossiês — inconsistências são comuns.",
+  "Dia corrido. Tivemos reclamações sobre contratações erradas no mês passado. Seja criterioso.",
+  "Atenção especial aos documentos hoje. Houve casos de falsificação no mercado.",
+  "Último dia do ciclo. Preciso da melhor escolha. Não há margem para erro.",
+];
+
+const RANKS = [
+  { min: 0,  max: 29, title: "Estagiário Perdido",   msg: "Você foi promovido... para a porta de saída." },
+  { min: 30, max: 49, title: "Analista em Formação", msg: "Ainda precisa de muita prática." },
+  { min: 50, max: 69, title: "Analista Pleno",       msg: "Resultado aceitável. Continue melhorando." },
+  { min: 70, max: 84, title: "Analista Sênior",      msg: "Bom trabalho. A empresa aprova." },
+  { min: 85, max: 94, title: "Head de RH",           msg: "Excelente. Você tem olho clínico." },
+  { min: 95, max:100, title: "Diretor de Talentos",  msg: "Perfeito. Você é lendário nessa empresa." },
+];
+
+// ════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════
+let job, batch, currentCandidateIdx, score, mistakes, done, busy;
+let dayNumber = 1;
+let totalScore = 0, totalDone = 0;
+let selectedCandidateIdx = -1;
+let reviewedTabs = new Set();
+let savedGame = null;
+
+const TOTAL = 8;  // rounds per day
+const NUM_CANDIDATES = 5;
+const MAX_MISTAKES = 3;
+
+// ════════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════════
+function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pickN(arr, n) {
+  const pool = [...arr]; const out = [];
+  for (let i = 0; i < n && pool.length; i++) {
+    const j = Math.floor(Math.random() * pool.length);
+    out.push(pool[j]); pool.splice(j, 1);
+  }
+  return out;
+}
+function randYear(min, max) { return rand(min, max); }
+
+// ════════════════════════════════════════════════════════════════════
+// GENERATE APPLICANT
+// ════════════════════════════════════════════════════════════════════
+function genApplicant(idx, isQualified) {
+  const nome = pick(FIRST) + " " + pick(LAST);
+  const cidade = pick(CIDADES);
+
+  // Age
+  let idadeReal;
+  if (isQualified) {
+    idadeReal = rand(job.minAge, job.maxAge);
+  } else {
+    // some fail age requirement
+    const failAge = Math.random() < 0.3;
+    if (failAge) {
+      idadeReal = Math.random() < 0.5 ? rand(16, job.minAge - 1) : rand(job.maxAge + 1, 70);
+    } else {
+      idadeReal = rand(job.minAge, job.maxAge);
+    }
+  }
+
+  // Experience
+  let expReal;
+  if (isQualified) {
+    expReal = rand(job.minExp, job.minExp + 8);
+  } else {
+    expReal = Math.random() < 0.4 ? rand(0, Math.max(0, job.minExp - 1)) : rand(job.minExp, job.minExp + 8);
+  }
+
+  // Formation
+  const formacaoReal = isQualified && job.formacaoReq ? job.formacaoReq : pick(FORMACOES);
+
+  // Skills
+  const coreSkill = job.skill;
+  const extraSkills = pickN(["Excel","Inglês","Liderança","Organização","Negociação","Python","Photoshop","Pacote Office","Comunicação","Trabalho em equipe"], rand(1, 3));
+  const habArr = isQualified ? [coreSkill, ...extraSkills] : (Math.random() < 0.5 ? extraSkills : [coreSkill, ...extraSkills]);
+  const habStr = habArr.join(", ");
+
+  // Special fields
+  const criminal = (isQualified && job.specialLabel === 'ficha_limpa') ? "Limpa"
+    : (isQualified && job.specialLabel === 'ficha_e_formacao') ? "Limpa"
+    : (Math.random() < (isQualified ? 0.05 : 0.25)) ? pick(["1 ocorrência leve","Processo administrativo","Inquérito arquivado"]) : "Limpa";
+
+  const multas = (isQualified && job.specialLabel === 'sem_multas') ? false : Math.random() < (isQualified ? 0.05 : 0.3);
+  const refs = (isQualified && job.specialLabel === 'refs_ok') ? "Verificadas"
+    : Math.random() < (isQualified ? 0.1 : 0.35) ? pick(["Não verificadas","Divergentes","Empresa encerrada"]) : "Verificadas";
+  const cert_alimentos = (isQualified && job.specialLabel === 'cert_alimentos') ? true : Math.random() < 0.4;
+
+  // Build realistic work history
+  const area = job.skill;
+  const empresasPool = EMPRESAS_BY_AREA[area] || ["Empresa Ltda","Grupo Nacional","Corporação Brasil"];
+  const cargosPool   = CARGOS_BY_AREA[area]   || ["Assistente","Analista Jr","Estagiário"];
+  const numEmpregos  = expReal > 0 ? rand(1, Math.min(3, Math.ceil(expReal / 2) + 1)) : 0;
+  const expItems = [];
+  let anoAtual = 2024;
+  for (let e = 0; e < numEmpregos; e++) {
+    const duracao = rand(1, Math.max(1, Math.floor(expReal / numEmpregos)));
+    const anoFim  = anoAtual;
+    const anoIni  = anoFim - duracao;
+    const empresa = pick(empresasPool);
+    const cargo   = pick(cargosPool);
+    const desc    = pick(DESCRICOES_EXP);
+    expItems.push({ cargo, empresa, anoIni, anoFim, desc });
+    anoAtual = anoIni - rand(0, 1);
+  }
+
+  // Maybe lie on CV (25% chance)
+  const lying = !isQualified && Math.random() < 0.4;
+  let idadeCV  = idadeReal;
+  let expCV    = expReal;
+  let formacaoCV = formacaoReal;
+  let expItemsCV = [...expItems];
+  let cvLie = null;
+
+  if (lying) {
+    const lieType = rand(0, 2);
+    if (lieType === 0 && idadeReal < job.minAge) {
+      idadeCV = rand(job.minAge, job.maxAge);
+      cvLie = "age";
+    } else if (lieType === 1 && expReal < job.minExp) {
+      expCV = rand(job.minExp, job.minExp + 4);
+      // bump the last job duration
+      if (expItemsCV.length > 0) {
+        expItemsCV[0].anoIni -= (expCV - expReal);
+      }
+      cvLie = "exp";
+    } else if (lieType === 2 && job.formacaoReq && formacaoReal !== job.formacaoReq) {
+      formacaoCV = job.formacaoReq;
+      cvLie = "formacao";
+    }
+  }
+
+  // Formation year
+  const anoNascimento = 2025 - idadeCV;
+  const anoConclusao = anoNascimento + rand(21, 25);
+  const instStr = pick(INSTITUICOES);
+
+  // Actual qualification (based on REAL data)
+  const baseQualified =
+    idadeReal >= job.minAge && idadeReal <= job.maxAge &&
+    expReal   >= job.minExp &&
+    habStr.includes(job.skill) &&
+    (!job.formacaoReq || formacaoReal === job.formacaoReq);
+  const specialOk = job.specialCheck ? job.specialCheck({ criminal, multas, refs, cert_alimentos, formacao: formacaoReal }) : true;
+  const qualified = baseQualified && specialOk;
+
+  // Dossier note
+  let cvCheck, cvCheckClass, dNote;
+  if (cvLie === "age") {
+    cvCheck = "⚠ Inconsistência detectada";
+    cvCheckClass = "bad";
+    dNote = `Idade declarada (${idadeCV}) não confere com RG. Idade real: ${idadeReal} anos.`;
+  } else if (cvLie === "exp") {
+    cvCheck = "⚠ Inconsistência detectada";
+    cvCheckClass = "bad";
+    dNote = `Tempo de experiência declarado (${expCV} anos) superior ao registrado em CTPS (${expReal} anos).`;
+  } else if (cvLie === "formacao") {
+    cvCheck = "⚠ Inconsistência detectada";
+    cvCheckClass = "bad";
+    dNote = `Formação declarada (${formacaoCV}) não consta no sistema do MEC. Formação real: ${formacaoReal}.`;
+  } else {
+    cvCheck = "Consistente";
+    cvCheckClass = "ok";
+    dNote = criminal !== "Limpa"
+      ? `Ocorrência registrada. Verifique se o cargo exige ficha limpa.`
+      : refs !== "Verificadas"
+      ? `Referências com divergências. Recomenda-se contato com empregadores anteriores.`
+      : "Nenhuma inconsistência detectada nos documentos.";
+  }
+
+  const mood = (cvLie || criminal !== "Limpa" || refs !== "Verificadas") ? rand(20, 48) : rand(55, 92);
+
+  return {
+    nome, cidade, instStr, anoConclusao,
+    idadeReal, expReal, formacaoReal,
+    idadeCV, expCV, formacaoCV, expItems: expItemsCV,
+    habStr, habArr,
+    qualified, cvLie,
+    criminal, multas, refs, cert_alimentos,
+    cvCheck, cvCheckClass, dNote, mood,
+    color: AVATARS[idx % AVATARS.length],
+    speech: pick(SPEECHES),
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════
+// GENERATE BATCH OF 5
+// ════════════════════════════════════════════════════════════════════
+function genBatch() {
+  // Ensure exactly 1 truly qualified candidate (the "correct" answer)
+  const correctIdx = rand(0, NUM_CANDIDATES - 1);
+  const candidates = [];
+  for (let i = 0; i < NUM_CANDIDATES; i++) {
+    candidates.push(genApplicant(i, i === correctIdx));
+  }
+  return { candidates, correctIdx };
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MENU
+// ════════════════════════════════════════════════════════════════════
+function showMainMenu() {
+  document.getElementById('main-menu').style.display = 'flex';
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('overlay').classList.remove('show');
+  if (totalDone > 0) {
+    document.getElementById('menu-stats').style.display = 'flex';
+    document.getElementById('ms-days').textContent = dayNumber - 1;
+    document.getElementById('ms-acertos').textContent = totalScore;
+    const cumPct = totalDone > 0 ? Math.round(totalScore / totalDone * 100) : 0;
+    const rank = RANKS.find(r => cumPct >= r.min && cumPct <= r.max) || RANKS[0];
+    document.getElementById('ms-rank').textContent = rank.title.split(' ')[0];
+  }
+}
+
+function goToMenu() {
+  document.getElementById('overlay').classList.remove('show');
+  showMainMenu();
+}
+
+function startNewGame() {
+  dayNumber = 1; totalScore = 0; totalDone = 0;
+  document.getElementById('main-menu').style.display = 'none';
+  startDay();
+}
+
+function continueGame() {
+  document.getElementById('main-menu').style.display = 'none';
+  startDay();
+}
+
+function showHowTo() {
+  document.getElementById('main-menu').style.display = 'none';
+  document.getElementById('how-to-screen').style.display = 'flex';
+}
+
+function hideHowTo() {
+  document.getElementById('how-to-screen').style.display = 'none';
+  document.getElementById('main-menu').style.display = 'flex';
+}
+
+function showCredits() {
+  alert("Fire or Hire v2.0\n\nUm jogo de simulação de recrutamento.\n\nInspire-se em Papers, Please.\nFeito com HTML, CSS e JavaScript.");
+}
+
+// ════════════════════════════════════════════════════════════════════
+// GAME FLOW
+// ════════════════════════════════════════════════════════════════════
+function startDay() {
+  job = pick(JOBS);
+  score = 0; mistakes = 0; done = 0; busy = false;
+
+  document.getElementById('intro-day-label').textContent = `DIA ${dayNumber}`;
+  document.getElementById('intro-job-name').textContent = job.title.toUpperCase();
+  document.getElementById('i-cargo').textContent = job.title;
+  document.getElementById('i-idade').textContent = `${job.minAge}–${job.maxAge} anos`;
+  document.getElementById('i-exp').textContent = job.minExp + (job.minExp === 1 ? " ano" : " anos");
+  document.getElementById('i-hab').textContent = job.skill;
+
+  const specialEl = document.getElementById('i-special');
+  if (job.special || job.formacaoReq) {
+    const txt = [job.special, job.formacaoReq ? `Formação exigida: ${job.formacaoReq}` : ""].filter(Boolean).join(" | ");
+    specialEl.textContent = "⚠ " + txt;
+    specialEl.style.display = 'block';
+  } else {
+    specialEl.style.display = 'none';
+  }
+
+  const msgIdx = Math.min(dayNumber - 1, BOSS_MESSAGES.length - 1);
+  document.getElementById('boss-msg-text').textContent = BOSS_MESSAGES[msgIdx];
+
+  const taglines = [
+    "5 candidatos. Apenas um merece a vaga.",
+    "O passado não mente. Leia o dossiê.",
+    "Confiar demais é erro de analista.",
+    "Alguns mentem no currículo. Fique alerta.",
+    "Último dia. Deixe sua marca.",
+  ];
+  document.getElementById('intro-tagline').textContent = taglines[Math.min(dayNumber - 1, taglines.length - 1)];
+
+  document.getElementById('day-log').innerHTML = '';
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('intro-screen').style.display = 'flex';
+  updateHUD();
+}
+
+document.getElementById('btn-start').onclick = function () {
+  document.getElementById('intro-screen').style.display = 'none';
+  loadNextBatch();
+};
+
+function loadNextBatch() {
+  if (done >= TOTAL) { endDay(); return; }
+
+  batch = genBatch();
+  currentCandidateIdx = 0;
+  selectedCandidateIdx = -1;
+  reviewedTabs = new Set();
+  busy = false;
+
+  // Reset tab states
+  for (let i = 0; i < NUM_CANDIDATES; i++) {
+    const tab = document.getElementById('tab-' + i);
+    tab.className = 'c-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = 'Cand. ' + (i + 1);
+  }
+
+  // Hide selection area, show applicant window
+  document.getElementById('applicant-window').style.display = '';
+  document.getElementById('selection-area').classList.remove('visible');
+  document.getElementById('candidate-tabs').style.display = 'flex';
+  document.getElementById('win-day-badge').textContent = `DIA ${dayNumber}`;
+
+  renderCandidate(0);
+  updateHUD();
+}
+
+function switchCandidate(idx) {
+  // If currently in selection view, go back to candidate view
+  document.getElementById('selection-area').classList.remove('visible');
+  document.getElementById('applicant-window').style.display = '';
+
+  currentCandidateIdx = idx;
+
+  // Update tabs
+  for (let i = 0; i < NUM_CANDIDATES; i++) {
+    const tab = document.getElementById('tab-' + i);
+    const base = reviewedTabs.has(i) ? 'c-tab reviewed' : 'c-tab';
+    tab.className = base + (i === idx ? ' active' : '');
+  }
+
+  renderCandidate(idx);
+}
+
+function renderCandidate(idx) {
+  reviewedTabs.add(idx);
+  const c = batch.candidates[idx];
+
+  document.getElementById('win-num').textContent = idx + 1;
+  const initials = c.nome.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const av = document.getElementById('avatar');
+  av.textContent = initials;
+  av.style.background = c.color;
+  document.getElementById('win-name').textContent = c.nome;
+  document.getElementById('win-role').textContent = job.title.toUpperCase() + ' — CANDIDATO Nº' + (idx + 1);
+  document.getElementById('win-speech').textContent = c.speech;
+
+  document.getElementById('mood-fill').style.width = c.mood + '%';
+  document.getElementById('mood-fill').style.background =
+    c.mood > 60 ? '#7ec87a' : c.mood > 35 ? '#e8c87a' : '#c87a7a';
+
+  // CV
+  document.getElementById('cv-nome').textContent = c.nome;
+  document.getElementById('cv-idade').textContent = c.idadeCV + " anos";
+  document.getElementById('cv-cidade').textContent = c.cidade;
+  document.getElementById('cv-formacao').textContent = c.formacaoCV;
+  document.getElementById('cv-inst').textContent = c.instStr;
+  document.getElementById('cv-conclusao').textContent = c.anoConclusao <= 2025 ? c.anoConclusao : "Em andamento";
+
+  // Experience list
+  const expList = document.getElementById('cv-exp-list');
+  if (c.expItems.length === 0) {
+    expList.innerHTML = '<div class="cv-exp-item"><span class="cv-exp-cargo" style="color:#7a6a4a;font-weight:normal;font-style:italic;">Sem experiência profissional registrada</span></div>';
+  } else {
+    expList.innerHTML = c.expItems.map(e => `
+      <div class="cv-exp-item">
+        <div class="cv-exp-cargo">${e.cargo}</div>
+        <div class="cv-exp-empresa">${e.empresa}</div>
+        <div class="cv-exp-periodo">${e.anoIni} – ${e.anoFim}</div>
+        <div class="cv-exp-desc">${e.desc}</div>
+      </div>
+    `).join('<hr class="cv-divider">');
+  }
+
+  // Skills
+  const habEl = document.getElementById('cv-hab');
+  habEl.innerHTML = c.habArr.map(h => `<span class="cv-skill-item">${h}</span>`).join('');
+
+  // Extra CV field
+  const extraWrap = document.getElementById('cv-extra-wrap');
+  if (job.specialLabel === 'cert_alimentos') {
+    document.getElementById('cv-extra-lbl').textContent = 'Certificações';
+    document.getElementById('cv-extra-val').textContent = c.cert_alimentos ? 'Cert. Manipulação de Alimentos (ANVISA)' : 'Não declarado';
+    extraWrap.style.display = 'block';
+  } else if (job.specialLabel === 'sem_multas') {
+    document.getElementById('cv-extra-lbl').textContent = 'CNH / Infrações';
+    document.getElementById('cv-extra-val').textContent = 'Não declarado no currículo';
+    extraWrap.style.display = 'block';
+  } else {
+    extraWrap.style.display = 'none';
+  }
+
+  // Dossier
+  const crimEl = document.getElementById('d-criminal');
+  crimEl.textContent = c.criminal;
+  crimEl.className = 'dossier-val ' + (c.criminal === 'Limpa' ? 'ok' : 'bad');
+
+  const cpfEl = document.getElementById('d-cpf');
+  const cpfStatus = Math.random() < 0.05 ? 'Irregular' : 'Regular';
+  cpfEl.textContent = cpfStatus;
+  cpfEl.className = 'dossier-val ' + (cpfStatus === 'Regular' ? 'ok' : 'warn');
+
+  const refsEl = document.getElementById('d-refs');
+  refsEl.textContent = c.refs;
+  refsEl.className = 'dossier-val ' + (c.refs === 'Verificadas' ? 'ok' : 'warn');
+
+  const cvcheckEl = document.getElementById('d-cv-check');
+  cvcheckEl.textContent = c.cvCheck;
+  cvcheckEl.className = 'dossier-val ' + c.cvCheckClass;
+
+  let noteText = c.dNote;
+  if (job.specialLabel === 'sem_multas') {
+    noteText = c.multas
+      ? "⚠ Consta registro de infrações graves nos últimos 24 meses."
+      : "Nenhuma infração grave registrada no período consultado.";
+  }
+  document.getElementById('d-note').textContent = noteText;
+
+  // Dossier hint
+  const btnDossier = document.getElementById('btn-dossier');
+  if (c.cvLie || c.criminal !== 'Limpa' || c.multas || c.refs !== 'Verificadas') {
+    btnDossier.classList.add('suspicious');
+    btnDossier.textContent = '🔍 Dossiê ⚠';
+  } else {
+    btnDossier.classList.remove('suspicious');
+    btnDossier.textContent = '🔍 Dossiê';
+  }
+
+  // Close panels
+  document.getElementById('curriculum').classList.remove('open');
+  document.getElementById('dossier').classList.remove('open');
+  document.getElementById('btn-curriculum').classList.remove('active');
+  document.getElementById('btn-dossier').classList.remove('active');
+  document.getElementById('btn-curriculum').textContent = '📄 Currículo';
+  document.getElementById('btn-dossier').classList.remove('suspicious');
+  document.getElementById('btn-dossier').textContent = btnDossier.textContent;
+}
+
+function toggleDoc(which) {
+  const cvEl   = document.getElementById('curriculum');
+  const dosEl  = document.getElementById('dossier');
+  const btnCV  = document.getElementById('btn-curriculum');
+  const btnDos = document.getElementById('btn-dossier');
+
+  if (which === 'cv') {
+    const opening = !cvEl.classList.contains('open');
+    cvEl.classList.toggle('open');
+    dosEl.classList.remove('open');
+    btnCV.classList.toggle('active', opening);
+    btnCV.textContent = opening ? '📄 Fechar' : '📄 Currículo';
+    btnDos.classList.remove('active');
+  } else {
+    const opening = !dosEl.classList.contains('open');
+    dosEl.classList.toggle('open');
+    cvEl.classList.remove('open');
+    btnDos.classList.toggle('active', opening);
+    btnCV.classList.remove('active');
+    btnCV.textContent = '📄 Currículo';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// SELECTION PHASE
+// ════════════════════════════════════════════════════════════════════
+function showSelection() {
+  document.getElementById('applicant-window').style.display = 'none';
+  document.getElementById('selection-area').classList.add('visible');
+  selectedCandidateIdx = -1;
+  document.getElementById('sel-confirm-btn').disabled = true;
+
+  const list = document.getElementById('sel-candidates-list');
+  list.innerHTML = '';
+
+  batch.candidates.forEach((c, i) => {
+    const reviewed = reviewedTabs.has(i);
+    const hasSuspicion = c.cvLie || c.criminal !== 'Limpa' || c.multas || c.refs !== 'Verificadas';
+
+    const flags = [];
+    if (!reviewed) {
+      flags.push({ cls: 'warn', text: 'Não analisado' });
+    } else {
+      if (hasSuspicion) flags.push({ cls: 'bad', text: '⚠ Suspeito' });
+      if (c.habArr.includes(job.skill)) flags.push({ cls: 'ok', text: job.skill });
+      const idadeOk = c.idadeCV >= job.minAge && c.idadeCV <= job.maxAge;
+      if (!idadeOk) flags.push({ cls: 'warn', text: `Idade: ${c.idadeCV}` });
+      const expOk = c.expCV >= job.minExp;
+      if (!expOk) flags.push({ cls: 'warn', text: `Exp: ${c.expCV}a` });
+    }
+
+    const flagsHTML = flags.map(f => `<span class="sel-flag ${f.cls}">${f.text}</span>`).join('');
+
+    const btn = document.createElement('button');
+    btn.className = 'sel-candidate-btn';
+    btn.innerHTML = `
+      <div class="sel-avatar" style="background:${c.color}">${c.nome.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div class="sel-info">
+        <div class="sel-name">${c.nome}</div>
+        <div class="sel-summary">${c.formacaoCV} · ${c.expCV} ${c.expCV===1?'ano':'anos'} exp.</div>
+        <div class="sel-flags">${flagsHTML}</div>
+      </div>
+      <div class="sel-checkmark">✓</div>
+    `;
+    btn.onclick = () => selectCandidate(i);
+    btn.id = 'sel-btn-' + i;
+    list.appendChild(btn);
+  });
+
+  // Update SELECIONAR tab
+  const tabSelect = document.getElementById('tab-select');
+  tabSelect.style.background = '#0e2e0e';
+  tabSelect.style.color = '#7ec87a';
+  tabSelect.style.borderColor = '#2a6a2a';
+
+  // Deactivate candidate tabs visually
+  for (let i = 0; i < NUM_CANDIDATES; i++) {
+    document.getElementById('tab-' + i).classList.remove('active');
+  }
+}
+
+function selectCandidate(idx) {
+  selectedCandidateIdx = idx;
+  for (let i = 0; i < NUM_CANDIDATES; i++) {
+    const btn = document.getElementById('sel-btn-' + i);
+    if (btn) btn.classList.toggle('selected', i === idx);
+  }
+  document.getElementById('sel-confirm-btn').disabled = false;
+}
+
+function confirmSelection() {
+  if (busy || selectedCandidateIdx === -1) return;
+  busy = true;
+  document.getElementById('sel-confirm-btn').disabled = true;
+
+  const correct = selectedCandidateIdx === batch.correctIdx;
+  const winner  = batch.candidates[selectedCandidateIdx];
+  const actual  = batch.candidates[batch.correctIdx];
+  const banner  = document.getElementById('feedback-banner');
+  const log     = document.getElementById('day-log');
+
+  let bannerText, bannerClass, logText, logClass;
+
+  if (correct) {
+    score++; totalScore++;
+    bannerText = "✔ ESCOLHA CERTA!";
+    logText = `Rodada ${done+1} — ${winner.nome.split(' ')[0]} contratado ✓`;
+    bannerClass = 'correct'; logClass = 'good';
+  } else {
+    mistakes++;
+    bannerText = `✘ ERROU!\nCorreto: ${actual.nome.split(' ')[0]}`;
+    logText = `Rodada ${done+1} — Erro: ${winner.nome.split(' ')[0]} (devia ser ${actual.nome.split(' ')[0]}) ✗`;
+    bannerClass = 'wrong'; logClass = 'bad';
+  }
+
+  banner.innerHTML = bannerText.replace('\n', '<br>');
+  banner.className = bannerClass;
+  banner.style.display = 'block';
+
+  const logSpan = document.createElement('span');
+  logSpan.textContent = logText;
+  logSpan.className = logClass;
+  log.appendChild(logSpan);
+  log.scrollTop = log.scrollHeight;
+
+  done++; totalDone++;
+  updateHUD();
+
+  // Reset select tab styling
+  const tabSelect = document.getElementById('tab-select');
+  tabSelect.style.background = '';
+  tabSelect.style.color = '';
+  tabSelect.style.borderColor = '';
+
+  setTimeout(() => {
+    banner.style.display = 'none';
+    if (mistakes >= MAX_MISTAKES) { endDay(true); return; }
+    loadNextBatch();
+  }, 1600);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// END DAY / OVERLAY
+// ════════════════════════════════════════════════════════════════════
+function endDay(fired = false) {
+  const overlay = document.getElementById('overlay');
+  const title   = document.getElementById('overlay-title');
+  const body    = document.getElementById('overlay-body');
+  const rankEl  = document.getElementById('overlay-rank');
+  const btnNext = document.getElementById('btn-next-day');
+
+  const pct = TOTAL > 0 ? Math.round(score / Math.max(done, 1) * 100) : 0;
+
+  if (fired) {
+    title.style.color = '#c87a7a';
+    title.textContent = 'DEMITIDO!';
+    body.innerHTML = `Você cometeu ${mistakes} erros e foi dispensado do cargo.<br>Acertos hoje: <b style="color:#7ec87a">${score}/${done}</b>`;
+    rankEl.textContent = 'Não foi dessa vez.';
+    btnNext.textContent = '↺ RECOMEÇAR';
+    btnNext.onclick = () => { dayNumber=1; totalScore=0; totalDone=0; document.getElementById('overlay').classList.remove('show'); showMainMenu(); };
+  } else {
+    title.style.color = '#7ec87a';
+    title.textContent = `DIA ${dayNumber} CONCLUÍDO`;
+    body.innerHTML = `Rodadas avaliadas: <b>${done}</b><br>Acertos: <b style="color:#7ec87a">${score}/${done}</b> &nbsp; Erros: <b style="color:#c87a7a">${mistakes}</b><br>Aproveitamento do dia: <b style="color:#e8c87a">${pct}%</b>`;
+
+    const cumPct = totalDone > 0 ? Math.round(totalScore / totalDone * 100) : 0;
+    const rank = RANKS.find(r => cumPct >= r.min && cumPct <= r.max) || RANKS[0];
+    rankEl.textContent = `Cargo acumulado: ${rank.title}`;
+
+    if (dayNumber >= 5) {
+      btnNext.textContent = '🏆 VER RESULTADO FINAL';
+      btnNext.onclick = showFinalResult;
+    } else {
+      btnNext.textContent = `▶ DIA ${dayNumber + 1}`;
+      btnNext.onclick = () => { dayNumber++; document.getElementById('overlay').classList.remove('show'); startDay(); };
+    }
+  }
+
+  overlay.classList.add('show');
+}
+
+function showFinalResult() {
+  const overlay = document.getElementById('overlay');
+  const title   = document.getElementById('overlay-title');
+  const body    = document.getElementById('overlay-body');
+  const rankEl  = document.getElementById('overlay-rank');
+  const btnNext = document.getElementById('btn-next-day');
+
+  const cumPct = totalDone > 0 ? Math.round(totalScore / totalDone * 100) : 0;
+  const rank = RANKS.find(r => cumPct >= r.min && cumPct <= r.max) || RANKS[0];
+
+  title.style.color = '#e8c87a';
+  title.textContent = 'FIM DA SEMANA';
+  body.innerHTML = `5 dias de trabalho concluídos.<br>Total de rodadas: <b>${totalDone}</b><br>Acertos totais: <b style="color:#7ec87a">${totalScore}</b><br>Aproveitamento geral: <b style="color:#e8c87a">${cumPct}%</b><br><br><i style="color:#8a7a5a;font-size:11px;">${rank.msg}</i>`;
+  rankEl.textContent = `🏆 ${rank.title}`;
+
+  btnNext.textContent = '↺ NOVA SEMANA';
+  btnNext.onclick = () => { dayNumber=1; totalScore=0; totalDone=0; document.getElementById('overlay').classList.remove('show'); showMainMenu(); };
+
+  overlay.classList.add('show');
+}
+
+// ════════════════════════════════════════════════════════════════════
+// HUD
+// ════════════════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hud-job').textContent = job ? job.title.toUpperCase() : '—';
+  document.getElementById('hud-day').textContent = `DIA ${dayNumber}`;
+  document.getElementById('hud-reqs').textContent = job
+    ? `Idade ${job.minAge}-${job.maxAge} | Exp ${job.minExp}+ anos | ${job.skill}`
+    : '—';
+  document.getElementById('hud-progress').textContent = done + "/" + TOTAL;
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-lives').textContent =
+    '♥'.repeat(MAX_MISTAKES - mistakes) + '♡'.repeat(mistakes);
+
+  if (job) {
+    document.getElementById('r-cargo').textContent  = job.title;
+    document.getElementById('r-idade').textContent  = `${job.minAge}–${job.maxAge}`;
+    document.getElementById('r-exp').textContent    = job.minExp + "+ anos";
+    document.getElementById('r-hab').textContent    = job.skill;
+    document.getElementById('r-special').textContent = job.special ? "⚠ " + job.special : "";
+  }
+  document.getElementById('r-score').textContent  = score;
+  document.getElementById('r-erros').textContent  = mistakes;
+  document.getElementById('r-done').textContent   = done;
+  document.getElementById('progress-bar').style.width = (done / TOTAL * 100) + "%";
+}
+
+// ════════════════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════════════════
+// Show main menu on load
+document.getElementById('intro-screen').style.display = 'none';
+showMainMenu();
+</script>
+</body>
+</html>
